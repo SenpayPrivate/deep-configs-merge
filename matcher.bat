@@ -1,3 +1,2 @@
-node src/matcher.js
-
+call npm run matcher
 pause

@@ -18,6 +18,7 @@ function printUsage() {
     console.log('');
     console.log('Options:');
     console.log('  --output, -o <file>    Specify custom output file path (default: TookenStorage.json)');
+    console.log('  --lock-base, -l       Keep top-level base keys; only add new keys from overrides');
     console.log('  --help, -h             Show this help message');
     console.log('');
     console.log('Examples:');
@@ -32,6 +33,7 @@ function parseArgs(argv) {
         baseFile: null,
         overrideFiles: [],
         outputFile: 'TookenStorage.json',
+        lockBase: false,
         showHelp: false
     };
 
@@ -48,6 +50,8 @@ function parseArgs(argv) {
                 throw new Error(`${arg} flag requires a file path`);
             }
             result.outputFile = args[i];
+        } else if (arg === '-l' || arg === '--lock-base') {
+            result.lockBase = true;
         } else {
             // First non-flag argument is the base file
             if (!result.baseFile) {
@@ -108,7 +112,11 @@ async function main() {
     }
 
     try {
-        const merged = await mergeConfigs(basePath, overridePaths, { write: true, outputPath });
+        const merged = await mergeConfigs(basePath, overridePaths, {
+            write: true,
+            outputPath,
+            lockBase: parsedArgs.lockBase
+        });
         console.log(`✓ Configs merged successfully -> ${outputPath}`);
     } catch (err) {
         console.error(err.message || err);

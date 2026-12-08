@@ -1,15 +1,16 @@
 {
   "name": "deep-configs-merge",
   "description": "Merge one or more configs with real statistics tracking.",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "scripts": {
-    "merger": "node src/merger.js configs/base.json configs/0000.json configs/1000.json configs/2000.json configs/3000.json configs/4000.json",
-    "merger0": "node src/merger.js configs/base.json configs/0000.json",
+    "merger": "node src/merger.js configs/base.json configs/1000.json configs/2000.json configs/3000.json configs/4000.json configs/5000.json",
+    "merger-lock": "node src/merger.js configs/base.json configs/1000.json configs/2000.json configs/3000.json configs/4000.json configs/5000.json --lock-base",
+    "matcher": "node src/matcher.js",
     "merger1": "node src/merger.js configs/base.json configs/1000.json",
     "merger2": "node src/merger.js configs/base.json configs/2000.json",
     "merger3": "node src/merger.js configs/base.json configs/3000.json",
     "merger4": "node src/merger.js configs/base.json configs/4000.json",
-    "matcher": "node src/matcher.js"
+    "merger5": "node src/merger.js configs/base.json configs/5000.json"
   },
   "dependencies": {
     "fs": "^0.0.1-security",

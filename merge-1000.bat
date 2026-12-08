@@ -1,4 +1,2 @@
-node . configs\base.json configs\1000.json
-
+call npm run merger1
 pause
-

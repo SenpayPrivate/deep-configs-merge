@@ -86,17 +86,36 @@ function deepMerge(baseObj = {}, overrideObj = {}) {
 }
 
 /**
+ * Remove top-level keys that are locked (present on the original base).
+ * Does not mutate the input object.
+ * @param {Object} overrideObj
+ * @param {Set<string>|string[]} lockedKeys
+ * @returns {Object}
+ */
+function filterLockedKeys(overrideObj = {}, lockedKeys) {
+    const locked = lockedKeys instanceof Set ? lockedKeys : new Set(lockedKeys || []);
+    const filtered = {};
+    Object.keys(overrideObj).forEach((key) => {
+        if (!locked.has(key)) {
+            filtered[key] = overrideObj[key];
+        }
+    });
+    return filtered;
+}
+
+/**
  * Merge a base JSON file with one or more override JSON files.
  * Writes the merged result to mergedOutput.json by default (can be overridden via options.outputPath).
  *
  * @param {string} baseConfigPath
  * @param {string|string[]} overrideConfigPaths - single path or array of paths
- * @param {Object} [options] - { write: boolean (default true), outputPath: string (default mergedOutput.json), showStats: boolean (default true) }
+ * @param {Object} [options] - { write: boolean (default true), outputPath: string (default mergedOutput.json), showStats: boolean (default true), lockBase: boolean (default false) }
  * @returns {Promise<Object>}
  */
 async function mergeConfigs(baseConfigPath, overrideConfigPaths, options = {}) {
     const write = options.write !== undefined ? options.write : true;
     const showStats = options.showStats !== undefined ? options.showStats : true;
+    const lockBase = options.lockBase === true;
     const outputPath = options.outputPath ? path.resolve(options.outputPath) : path.resolve('mergedOutput.json');
 
     if (!baseConfigPath) {
@@ -122,6 +141,7 @@ async function mergeConfigs(baseConfigPath, overrideConfigPaths, options = {}) {
         }
 
         const totalBaseKeys = countKeys(merged);
+        const lockedTopLevelKeys = lockBase ? new Set(Object.keys(merged)) : null;
         const mergeStats = [];
         let totalMerged = 0;
 
@@ -135,7 +155,11 @@ async function mergeConfigs(baseConfigPath, overrideConfigPaths, options = {}) {
                 throw new Error(`Invalid JSON in override config (${overridePath}): ${err.message}`);
             }
 
-            const mergeResult = deepMerge(merged, overrideConfig);
+            const effectiveOverride = lockBase
+                ? filterLockedKeys(overrideConfig, lockedTopLevelKeys)
+                : overrideConfig;
+
+            const mergeResult = deepMerge(merged, effectiveOverride);
             merged = mergeResult.result;
 
             mergeStats.push({
@@ -155,6 +179,9 @@ async function mergeConfigs(baseConfigPath, overrideConfigPaths, options = {}) {
             console.log('\n' + '='.repeat(50));
             console.log('MERGE STATISTICS');
             console.log('='.repeat(50));
+            if (lockBase) {
+                console.log('Base lock: enabled (top-level base keys preserved)');
+            }
             console.log(`\nBase file: ${path.basename(baseConfigPath)}`);
             console.log(`  Total keys: ${totalBaseKeys}`);
             console.log(`\nOverride files:`);
@@ -172,4 +199,4 @@ async function mergeConfigs(baseConfigPath, overrideConfigPaths, options = {}) {
     }
 }
 
-module.exports = { mergeConfigs, deepMerge };
+module.exports = { mergeConfigs, deepMerge, filterLockedKeys };
